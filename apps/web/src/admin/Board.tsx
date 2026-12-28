@@ -73,6 +73,18 @@ export function Board() {
         </div>
         <div className="flex items-center gap-2">
           <Status tone={test.status === 'open' ? 'accent' : 'quiet'}>{test.status}</Status>
+          {/* Offered once somebody has handed in: before that the file would be
+              a column of blanks. The browser does the saving, as it does for
+              the worksheet. */}
+          {done > 0 ? (
+            <Button
+              onClick={() => {
+                window.location.href = `/api/admin/tests/${testId}/results.csv`;
+              }}
+            >
+              Download the marks
+            </Button>
+          ) : null}
           {test.status === 'open' ? (
             <Button variant="danger" onClick={() => lifecycle.mutate('close')}>
               Close the test

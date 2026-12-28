@@ -46,6 +46,8 @@ import {
 } from '../services/tests.js';
 import { acceptVariant, rejectedAnswers, repeatCandidates } from '../services/regrade.js';
 import { testStats } from '../services/stats.js';
+import { marksCsv, marksFilename } from '../services/marks.js';
+import { resultsView } from '../services/results.js';
 import { activeJob, createJob, startJob } from '../services/jobs.js';
 import { getLlmConfig, isLlmConfigured } from '../services/settings.js';
 import {
@@ -445,53 +447,29 @@ testsRouter.get(
   route((req, res) => {
     const test = getTestRow(req.db, req.teacher!.id, param(req, 'id'));
 
-    const rows = req.db
-      .all<{
-        student_id: string;
-        student_name: string;
-        attempt_id: string | null;
-        submitted_at: string | null;
-        deadline_at: string | null;
-        reached_index: number | null;
-        correct_count: number | null;
-        target_snapshot: number | null;
-      }>(
-        `SELECT s.id AS student_id, s.name AS student_name,
-                a.id AS attempt_id, a.submitted_at, a.deadline_at,
-                a.reached_index, a.correct_count, a.target_snapshot
-           FROM students s
-           LEFT JOIN attempts a
-             ON a.student_id = s.id AND a.test_id = :t AND a.mode = 'graded'
-          WHERE s.class_id = :c AND s.archived_at IS NULL
-          ORDER BY s.name COLLATE NOCASE`,
-        { t: test.id, c: test.class_id },
-      )
-      .map((row) => {
-        const target = row.target_snapshot ?? test.target_count;
-        const remaining = row.deadline_at
-          ? Math.max(0, Math.round((new Date(row.deadline_at).getTime() - Date.now()) / 1000))
-          : null;
-        return {
-          studentId: row.student_id,
-          studentName: row.student_name,
-          attemptId: row.attempt_id,
-          state: !row.attempt_id ? 'not_started' : row.submitted_at ? 'submitted' : 'in_progress',
-          reachedIndex: row.reached_index ?? 0,
-          correctCount: row.correct_count ?? 0,
-          percent: target > 0 ? Math.round(((row.correct_count ?? 0) / target) * 100) : 0,
-          secondsRemaining: row.submitted_at ? 0 : remaining,
-        } satisfies import('@voku/shared').ResultRow;
-      });
+    res.json(resultsView(req.db, test));
+  }),
+);
 
-    const finished = rows.filter((r) => r.state === 'submitted');
-    res.json({
-      test: toTestView(req.db, test),
-      rows,
-      classAveragePercent:
-        finished.length === 0
-          ? null
-          : Math.round(finished.reduce((sum, r) => sum + r.percent, 0) / finished.length),
+/**
+ * The same table as a file, because a mark that only exists on a screen gets
+ * typed into a markbook by hand, thirty times, after every test.
+ */
+testsRouter.get(
+  '/:id/results.csv',
+  route((req, res) => {
+    const test = getTestRow(req.db, req.teacher!.id, param(req, 'id'));
+    const view = resultsView(req.db, test);
+    const className = req.db.get<{ name: string }>('SELECT name FROM classes WHERE id = :id', {
+      id: test.class_id,
     });
+
+    res.setHeader('content-type', 'text/csv; charset=utf-8');
+    res.setHeader(
+      'content-disposition',
+      `attachment; filename="${marksFilename(className?.name ?? '', test.title)}"`,
+    );
+    res.send(marksCsv(view.test, view.rows));
   }),
 );
 
