@@ -40,6 +40,44 @@ describe('normalise', () => {
   });
 });
 
+/**
+ * A word list writes "to justify sth" where a sentence writes "justify the
+ * delay". The placeholder says what kind of word belongs there, not which one,
+ * so a student who leaves it out has still answered the question — and nobody
+ * learns anything by remembering whether the entry said "sth" or "sb".
+ *
+ * This is furniture, not spelling. Spelling still counts.
+ */
+describe('the stand-ins a word list writes', () => {
+  const same = (a: string, b: string) => expect(normalise(a)).toBe(normalise(b));
+
+  it('counts the word with and without the English placeholder as one answer', () => {
+    same('to justify sth', 'justify');
+    same('to mob sb/sth', 'mob');
+    same('to bear down on somebody', 'bear down on');
+  });
+
+  it('does the same for the German ones', () => {
+    same('jdn bedrängen', 'bedrängen');
+    same('jdm/etw ausgeliefert sein', 'ausgeliefert sein');
+    same('etwas rechtfertigen', 'rechtfertigen');
+  });
+
+  it('still tells two different words apart', () => {
+    expect(normalise('to justify sth')).not.toBe(normalise('to deserve sth'));
+  });
+
+  // "something" is a word in its own right, and so is "etwas".
+  it('leaves an answer that is nothing but the placeholder alone', () => {
+    expect(normalise('something')).toBe('something');
+    expect(normalise('etwas')).toBe('etwas');
+  });
+
+  it('does not soften spelling, which is the whole point of the format', () => {
+    expect(normalise('to recieve sth')).not.toBe(normalise('receive'));
+  });
+});
+
 describe('editDistance', () => {
   it('is zero for identical strings', () => {
     expect(editDistance('receive', 'receive')).toBe(0);

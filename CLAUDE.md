@@ -75,6 +75,7 @@ Do not reverse these without asking. Each was chosen over a named alternative.
 | Decision | Why, and what it cost |
 |---|---|
 | **Strict spelling.** `recieve` is wrong. | Spelling is what German learners get wrong. Made liveable by the bulk-regrade panel, which is therefore load-bearing, not a nicety. |
+| **A word list's furniture is not part of the answer.** The infinitive marker, articles, and the placeholders a list writes for an object — `sth`, `sb`, `jdn`, `etw` and their spellings-out — are taken off both sides before comparing. | "to justify sth" is how a dictionary writes it, not how anyone says it, and marking a student wrong for writing "justify" tests whether they memorised the entry's formatting. Not a softening of spelling, which still decides: `recieve` is still wrong. An answer that is only a placeholder — "something", "etwas" — keeps it, since there it is the word. |
 | **No question shuffling.** Identical order for the whole class. | Makes position 12 comparable across students. Copying is possible; the clock does the policing. |
 | **Multiple choice only for traps or hard words** — trickiness ≥ 2, or difficulty in the top 40% of *this test* (floor 4). | Wrong answers cost nothing, so MCQ on an easy word is free marks. The threshold is relative because models calibrate differently; a fixed cutoff silently emptied both MCQ formats when one scored conservatively. |
 | **Format mix is preferences, not quotas.** | A text with three tricky words cannot support ten MCQs. The composer reports the shortfall instead of inventing traps. |

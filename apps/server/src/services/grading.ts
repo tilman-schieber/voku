@@ -14,9 +14,27 @@ const LEADING_EN = /^(?:to|the|a|an)\s+/;
 const LEADING_DE = /^(?:der|die|das|den|dem|des|ein|eine|einen|einem|einer|eines|sich)\s+/;
 
 /**
+ * The stand-ins a word list writes where a sentence would have a real object:
+ * "to justify sth", "jdn/etw bedrängen". They say what kind of word goes there,
+ * not which one, and a student writing the word out has answered the question
+ * — so they are taken off both sides before the comparison. A list writes them
+ * a dozen ways, hence the alternatives.
+ */
+const PLACEHOLDERS =
+  /\b(?:sth|sth\.|sb|sb\.|s\.o\.|s\.th\.|somebody|someone|something|jdn|jdm|jds|jmdn|jmdm|jmd|jemanden|jemandem|jemandes|etw|etw\.|etwas)\b/g;
+
+/** "sb/sth", "jdn/etw" and the like collapse once their parts have gone. */
+const LEFTOVER_SLASHES = /\s*\/\s*/g;
+
+/**
  * Everything that should not decide right from wrong: case, surrounding
- * punctuation, doubled spaces, and the article or infinitive marker a student
- * may or may not have bothered to type.
+ * punctuation, doubled spaces, the article or infinitive marker a student may
+ * or may not have bothered to type, and the placeholders a word list uses for
+ * an object the sentence would fill in.
+ *
+ * None of this softens spelling, which is the decision this app is built on.
+ * It removes furniture that belongs to the list rather than to the language:
+ * nobody learns anything by remembering whether the entry said "sth" or "sb".
  */
 export function normalise(text: string): string {
   let out = text
@@ -31,6 +49,19 @@ export function normalise(text: string): string {
   out = out.replace(/^[\p{P}\p{S}]+/gu, '').replace(/[\p{P}\p{S}]+$/gu, '').trim();
 
   out = out.replace(LEADING_EN, '').replace(LEADING_DE, '').trim();
+
+  // Only if something is left: "something" and "etwas" are also real answers,
+  // and an empty string would match every other empty one.
+  const withoutPlaceholders = out
+    .replace(PLACEHOLDERS, ' ')
+    .replace(LEFTOVER_SLASHES, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    // The marker can sit in front of the verb too: "sth to justify".
+    .replace(LEADING_EN, '')
+    .trim();
+  if (withoutPlaceholders) out = withoutPlaceholders;
+
   return out;
 }
 
